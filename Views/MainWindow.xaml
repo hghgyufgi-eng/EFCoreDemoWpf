@@ -1,0 +1,512 @@
+<Window x:Class="EFCoreDemoWpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:view="clr-namespace:EFCoreDemoWpf.Views"
+        xmlns:viewModels="clr-namespace:EFCoreDemoWpf.ViewModels"
+        mc:Ignorable="d"
+        Title="MyApplication" Height="600" Width="800">
+
+
+    <!-- 添加资源定义 -->
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <!-- 按钮样式资源 -->
+        <Style x:Key="AnimatedButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="100"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <!-- 添加圆角设置 -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                        Background="{TemplateBinding Background}" 
+                        CornerRadius="8"
+                        BorderThickness="0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <!-- 鼠标悬停效果 -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                         To="1.1" Duration="0:0:0.2"/>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                         To="1.1" Duration="0:0:0.2"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                         To="1" Duration="0:0:0.2"/>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                         To="1" Duration="0:0:0.2"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+
+                <!-- 点击效果 -->
+                <Trigger Property="IsPressed" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                         To="0.9" Duration="0:0:0.1"/>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                         To="0.9" Duration="0:0:0.1"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                         To="1" Duration="0:0:0.1"/>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                         To="1" Duration="0:0:0.1"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 查询按钮样式（绿色系） -->
+        <Style x:Key="QueryButtonStyle" TargetType="Button" BasedOn="{StaticResource AnimatedButtonStyle}">
+            <Setter Property="Background" Value="#FF4CAF50"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF388E3C"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#FF2E7D32"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 新增按钮样式（蓝色系） -->
+        <Style x:Key="AddButtonStyle" TargetType="Button" BasedOn="{StaticResource AnimatedButtonStyle}">
+            <Setter Property="Background" Value="#FF2196F3"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF1976D2"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#FF1565C0"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 修改按钮样式（橙色系） -->
+        <Style x:Key="EditButtonStyle" TargetType="Button" BasedOn="{StaticResource AnimatedButtonStyle}">
+            <Setter Property="Background" Value="#FFFF9800"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FFF57C00"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#FFEF6C00"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 删除按钮样式（红色系） -->
+        <Style x:Key="DeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource AnimatedButtonStyle}">
+            <Setter Property="Background" Value="#FFF44336"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FFD32F2F"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#FFC62828"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 按钮加载动画 -->
+        <Storyboard x:Key="ButtonFadeInAnimation" Storyboard.TargetProperty="Opacity">
+            <DoubleAnimation From="0" To="1" Duration="0:0:0.5"/>
+        </Storyboard>
+
+        <!-- 错误提示动画 -->
+        <Storyboard x:Key="ErrorShowAnimation">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                     From="0" To="1" Duration="0:0:0.3"/>
+            <ThicknessAnimation Storyboard.TargetProperty="Margin"
+                       From="10,-50,10,0" To="10,10,10,0" Duration="0:0:0.5"/>
+        </Storyboard>
+
+        <Storyboard x:Key="ErrorHideAnimation">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                     From="1" To="0" Duration="0:0:0.3"/>
+            <ThicknessAnimation Storyboard.TargetProperty="Margin"
+                       From="10,10,10,0" To="10,-50,10,0" Duration="0:0:0.5"/>
+        </Storyboard>
+        
+        <!-- 分页大小选项 -->
+        <x:Array x:Key="PageSizeOptions" Type="system:Int32" xmlns:system="clr-namespace:System;assembly=mscorlib">
+            <system:Int32>5</system:Int32>
+            <system:Int32>10</system:Int32>
+            <system:Int32>20</system:Int32>
+            <system:Int32>50</system:Int32>
+            <system:Int32>100</system:Int32>
+        </x:Array>
+    </Window.Resources>
+
+    <Window.DataContext>
+        <viewModels:MainViewModel/>
+    </Window.DataContext>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0*"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="116*"/>
+        </Grid.RowDefinitions>
+        <!-- 背景图片 -->
+        <!--
+        <Grid.Background>
+            <ImageBrush ImageSource="/assets/page.png" 
+                       Stretch="UniformToFill" 
+                       Opacity="0.3"/>
+        </Grid.Background>-->
+
+        <!-- 背景视频（可选） -->
+        <!--
+        <MediaElement x:Name="BackgroundVideo"
+              LoadedBehavior="Manual"
+              UnloadedBehavior="Stop"
+              IsMuted="True"
+              Stretch="UniformToFill"
+              Opacity="0.3"
+              Loaded="BackgroundVideo_Loaded"
+              MediaEnded="BackgroundVideo_MediaEnded"
+              MediaFailed="BackgroundVideo_MediaFailed" Grid.RowSpan="2" Grid.ColumnSpan="2"/>-->
+        <!-- 半透明遮罩（可选） -->
+        <Rectangle Fill="Black" Opacity="0.1" Grid.RowSpan="2" Grid.ColumnSpan="2"/>
+        <!-- 主内容区域 -->
+        <Grid Margin="1,5,10,10" Grid.Row="1" Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+
+
+
+            <!-- 操作按钮区域 -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                <!-- 按ID查询区域 -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="ID: " VerticalAlignment="Center" Margin="0,0,5,0" Foreground="White"/>
+                    <TextBox Width="60" Text="{Binding SearchId, UpdateSourceTrigger=PropertyChanged, TargetNullValue='', FallbackValue=''}" 
+                             VerticalAlignment="Center" TextAlignment="Center" Background="White"/>
+                    <Button Content="搜索" Command="{Binding SearchByIdCommand}" 
+                            Style="{StaticResource QueryButtonStyle}" Width="60">
+                        <Button.Triggers>
+                            <EventTrigger RoutedEvent="Button.Loaded">
+                                <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                            </EventTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </StackPanel>
+
+                <!-- 原有的查询按钮（用于刷新所有数据） -->
+                <Button Content="刷新" Command="{Binding LoadDataCommand}" 
+                        Style="{StaticResource QueryButtonStyle}">
+                    <Button.Triggers>
+                        <EventTrigger RoutedEvent="Button.Loaded">
+                            <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                        </EventTrigger>
+                    </Button.Triggers>
+                </Button>
+
+                <Button Content="新增" Command="{Binding ShowAddDialogCommand}" 
+                        Style="{StaticResource AddButtonStyle}">
+                    <Button.Triggers>
+                        <EventTrigger RoutedEvent="Button.Loaded">
+                            <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                        </EventTrigger>
+                    </Button.Triggers>
+                </Button>
+                <!--修改、删除按钮原始布局
+                <Button Content="修改" Command="{Binding ShowEditDialogCommand}" 
+                        Style="{StaticResource EditButtonStyle}">
+                    <Button.Triggers>
+                        <EventTrigger RoutedEvent="Button.Loaded">
+                            <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                        </EventTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Content="删除" Command="{Binding DeleteItemCommand}" 
+                        Style="{StaticResource DeleteButtonStyle}">
+                    <Button.Triggers>
+                        <EventTrigger RoutedEvent="Button.Loaded">
+                            <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                        </EventTrigger>
+                    </Button.Triggers>
+                </Button>-->
+            </StackPanel>
+
+            <!-- 数据列表显示区域 -->
+            <DataGrid Grid.Row="1" 
+                     ItemsSource="{Binding DemoItems}" 
+                     SelectedItem="{Binding SelectedItem}"
+                     AutoGenerateColumns="False"
+                     CanUserAddRows="False"
+                     IsReadOnly="True"
+                     SelectionMode="Single"
+                     SelectionUnit="FullRow"
+                     Background="Transparent">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                    <DataGridTextColumn Header="姓名" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="年龄" Binding="{Binding Age}" Width="60"/>
+                    <DataGridTextColumn Header="邮箱" Binding="{Binding Email}" Width="*"/>
+                    <DataGridTextColumn Header="创建时间" Binding="{Binding CreateAt, StringFormat=yyyy-MM-dd HH:mm}" Width="150"/>
+                    <DataGridTemplateColumn Header="操作">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+
+                                    <Button Content="修改" Command="{Binding DataContext.ShowEditDialogCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                    Style="{StaticResource EditButtonStyle}">
+                                        <Button.Triggers>
+                                        <EventTrigger RoutedEvent="Button.Loaded">
+                                            <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                                        </EventTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                    <Button Content="删除" Command="{Binding DataContext.DeleteItemCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                        Style="{StaticResource DeleteButtonStyle}">
+                                                    <Button.Triggers>
+                                                        <EventTrigger RoutedEvent="Button.Loaded">
+                                                        <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                                            </EventTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+
+                <!-- 为DataGrid添加半透明背景 -->
+                <DataGrid.Style>
+                    <Style TargetType="DataGrid">
+                        <Setter Property="Background" Value="#CCFFFFFF"/>
+                        <Setter Property="RowBackground" Value="Transparent"/>
+                        <Setter Property="AlternatingRowBackground" Value="#1A000000"/>
+                    </Style>
+                </DataGrid.Style>
+            </DataGrid>
+
+            <!-- 分页控件 -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,10">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="显示记录: " Foreground="Black" VerticalAlignment="Center"/>
+                    <ComboBox Width="80" SelectedValue="{Binding PageSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              ItemsSource="{Binding Source={StaticResource PageSizeOptions}}" 
+                              Background="White" VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="第 " Foreground="Black" VerticalAlignment="Center"/>
+                    <TextBox Width="40" Text="{Binding CurrentPage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                             VerticalAlignment="Center" TextAlignment="Center" Background="White" MaxLength="3" 
+                             PreviewTextInput="CurrentPageTextBox_PreviewTextInput" 
+                             PreviewKeyDown="CurrentPageTextBox_PreviewKeyDown"/>
+                    <TextBlock Text=" / " Foreground="Black" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding TotalPages}" Foreground="Black" VerticalAlignment="Center"/>
+                    <TextBlock Text=" 页, 共" Foreground="Black" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding TotalItems}" Foreground="Black" VerticalAlignment="Center"/>
+                    <TextBlock Text=" 条记录" Foreground="Black" VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="首页" Command="{Binding FirstPageCommand}"
+                            Style="{StaticResource QueryButtonStyle}" Width="60" Margin="0,0,5,0">
+                        <Button.Triggers>
+                            <EventTrigger RoutedEvent="Button.Loaded">
+                                <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                            </EventTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    
+                    <Button Content="上一页" Command="{Binding PreviousPageCommand}"
+                            Style="{StaticResource QueryButtonStyle}" Width="60" Margin="0,0,5,0">
+                        <Button.Triggers>
+                            <EventTrigger RoutedEvent="Button.Loaded">
+                                <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                            </EventTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    
+                    <Button Content="下一页" Command="{Binding NextPageCommand}"
+                            Style="{StaticResource QueryButtonStyle}" Width="60" Margin="0,0,5,0">
+                        <Button.Triggers>
+                            <EventTrigger RoutedEvent="Button.Loaded">
+                                <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                            </EventTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    
+                    <Button Content="末页" Command="{Binding LastPageCommand}"
+                            Style="{StaticResource QueryButtonStyle}" Width="60">
+                        <Button.Triggers>
+                            <EventTrigger RoutedEvent="Button.Loaded">
+                                <BeginStoryboard Storyboard="{StaticResource ButtonFadeInAnimation}"/>
+                            </EventTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- 错误提示区域（带动画） -->
+        <Border x:Name="ErrorBorder" 
+        Background="#FFFFCDD2" 
+        CornerRadius="5" 
+        HorizontalAlignment="Center" 
+        VerticalAlignment="Top" 
+        Margin="10,-50,10,0"
+        Opacity="0"
+        Visibility="Collapsed" 
+        Panel.ZIndex="9999"
+        MaxWidth="500">
+            <!-- 初始位置在屏幕外 -->
+
+            <Border.Triggers>
+                <!-- 移除Loaded事件触发，由代码后台控制动画 -->
+            </Border.Triggers>
+
+            <StackPanel Orientation="Horizontal" Margin="10" VerticalAlignment="Center">
+                <Image Source="/assets/page.png" Width="16" Height="16" Margin="0,0,5,0"/>
+                <TextBlock
+                  Foreground="#D32F2F" 
+                  VerticalAlignment="Center" 
+                  TextWrapping="Wrap" 
+                  MaxWidth="400">
+                    <TextBlock.Text>
+                        <Binding Path="ErrorMessage" UpdateSourceTrigger="PropertyChanged">
+                            <Binding.ValidationRules>
+                                <ExceptionValidationRule />
+                            </Binding.ValidationRules>
+                        </Binding>
+                    </TextBlock.Text>
+                </TextBlock>
+                <Button Content="×" 
+                Command="{Binding ClearErrorCommand}" 
+                Margin="10,0,0,0" 
+                Width="20" 
+                Height="20" 
+                Background="Transparent" 
+                BorderThickness="0" 
+                Foreground="#D32F2F" 
+                FontWeight="Bold"
+                Cursor="Hand"/>
+            </StackPanel>
+        </Border>
+        <!-- 输入框 -->
+        <Border Background="#80000000" Panel.ZIndex="1000"
+                Visibility="{Binding IsDialogOpen, Converter={StaticResource BooleanToVisibilityConverter}}" Grid.RowSpan="2" Grid.ColumnSpan="2">
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="White" Padding="20" CornerRadius="5" Width="400">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="{Binding DialogTitle}" FontSize="16" FontWeight="Bold"/>
+
+                    <StackPanel Grid.Row="1" Margin="0,10">
+
+                        <!-- 背景图片 -->
+                        <StackPanel.Background>
+                            <ImageBrush ImageSource="/assets/page.png"
+                            Stretch="UniformToFill" 
+                            Opacity="0.3"
+                            />
+                        </StackPanel.Background>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <!-- 使用 Height 绑定来控制行显示 -->
+                                <RowDefinition>
+                                    <RowDefinition.Style>
+                                        <Style TargetType="RowDefinition">
+                                            <Setter Property="Height" Value="Auto"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowPasswordField}" Value="False">
+                                                    <Setter Property="Height" Value="0"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </RowDefinition.Style>
+                                </RowDefinition>
+                            </Grid.RowDefinitions>
+
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="ID:" Margin="5" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding InputItem.Id, Mode=OneWay}" Margin="5" VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="姓名:" Margin="5" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding InputItem.Name, Mode=TwoWay}" Margin="5"/>
+
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="年龄:" Margin="5" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="2"   Grid.Column="1" Text="{Binding InputItem.Age, Mode=TwoWay,  TargetNullValue=''}" Margin="5"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="邮箱:" Margin="5" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding InputItem.Email, Mode=TwoWay}" Margin="5"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="密码:" Margin="5" VerticalAlignment="Center"/>
+                            <PasswordBox Grid.Row="4" Grid.Column="1" Margin="5" x:Name="PasswordBox"
+                                        Visibility="{Binding ShowPasswordField, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                        <Button Content="取消" Command="{Binding CancelDialogCommand}" Width="80" Margin="5"/>
+                        <Button Content="确定" Command="{Binding ConfirmDialogCommand}" Width="80" Margin="5"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Border>
+    </Grid>
+</Window>
